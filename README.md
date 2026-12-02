@@ -13,7 +13,7 @@ Shortule is an open-source, browser-based file transfer project. The first relea
 - The receiver assembles the PDF and provides a download link.
 - No account, permanent file library, or Shortule upload endpoint is used.
 
-**Important:** this is an early development build. Browser and network conditions vary. A direct peer-to-peer connection is not guaranteed; TURN support is not configured yet. Do not use an unreviewed development build for sensitive documents.
+**Important:** this is an early development build. Browser and network conditions vary. A direct peer-to-peer connection is not guaranteed; TURN support must be configured for restrictive networks. Do not use an unreviewed development build for sensitive documents.
 
 ## Requirements
 
@@ -48,9 +48,9 @@ For production, deploy the web app and signalling service behind HTTPS/WSS. Do n
 | Variable | Purpose | Default |
 |---|---|---|
 | `NEXT_PUBLIC_SIGNALING_URL` | Browser WebSocket endpoint | `ws://localhost:4001` |
-| `SIGNALING_PORT` | Signalling server port | `4001` |
+| `SIGNALING_PORT` | Signalling server port | `4001` |\n| `SIGNALING_HOST` | Signalling bind address | `0.0.0.0` |\n| `MAX_ROOMS` | Maximum active pairing rooms | `500` |\n| `ALLOWED_ORIGINS` | Optional comma-separated origin allowlist | empty (development) |
 
-The public signalling URL is not a secret. The room token inside each QR code is temporary and should be treated as a session credential.
+The public signalling URL is not a secret. The room token inside each QR code is a temporary session credential. The sender removes the pairing query from its address bar after reading it. The signalling service applies message-size limits, basic per-IP message rate limiting, room caps, token comparison, and idle-socket heartbeats. These are baseline protections, not a substitute for a production security review.
 
 ## Current limits
 
