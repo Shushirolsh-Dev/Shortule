@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Shortule — Scan. Connect. Send.",
+  "short_name": "Shortule",
+  "description": "Send files directly between your phone and computer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#080b16",
+  "theme_color": "#080b16",
+  "categories": ["utilities", "productivity"],
+  "icons": []
+}
