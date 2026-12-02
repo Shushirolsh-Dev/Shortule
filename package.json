@@ -1,0 +1,32 @@
+{
+  "name": "shortule",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scan. Connect. Send. — private browser-to-browser file transfer.",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:web\" \"npm:dev:signal\"",
+    "dev:web": "next dev",
+    "dev:signal": "node server/signaling.mjs",
+    "build": "next build",
+    "start": "concurrently -k \"npm:start:web\" \"npm:start:signal\"",
+    "start:web": "next start",
+    "start:signal": "node server/signaling.mjs",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "15.5.6",
+    "qrcode.react": "^4.2.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.6",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.28.0",
+    "eslint-config-next": "15.5.6",
+    "typescript": "^5.8.3"
+  }
+}
