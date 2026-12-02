@@ -175,6 +175,10 @@ export default function Home() {
           setProgress(0);
           setStatus("receiving");
           setMessage("Receiving your PDF…");
+        } else if (packet.type === "file-received") {
+          setProgress(100);
+          setStatus("done");
+          setMessage("Your computer confirmed the PDF was received.");
         } else if (packet.type === "file-end") {
           if (receivedBytesRef.current !== expectedBytesRef.current) {
             setStatus("error");
@@ -188,6 +192,7 @@ export default function Home() {
           setProgress(100);
           setStatus("done");
           setMessage("Transfer complete.");
+          channel.send(JSON.stringify({ type: "file-received" }));
         }
       } else if (event.data instanceof ArrayBuffer) {
         if (!expectedBytesRef.current || receivedBytesRef.current + event.data.byteLength > expectedBytesRef.current) {
@@ -271,8 +276,8 @@ export default function Home() {
       setProgress(Math.round(offset / file.size * 100));
     }
     channel.send(JSON.stringify({ type: "file-end" }));
-    setStatus("done");
-    setMessage("Transfer complete.");
+    setStatus("sending");
+    setMessage("Waiting for the computer to confirm the PDF…");
   };
 
   useEffect(() => {
