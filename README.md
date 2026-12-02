@@ -10,7 +10,7 @@ Shortule is an open-source, browser-based file transfer project. The first relea
 - Android scans the QR code with its camera and opens the sender page.
 - A small WebSocket service exchanges WebRTC connection details only.
 - WebRTC DataChannel sends PDF chunks directly between the two browsers where the network permits it.
-- The receiver assembles the PDF and provides a download link.
+- The receiver validates the announced size, assembles the PDF and provides a download link.\n- The receiver acknowledges completion so the sender knows the computer received the full announced file.
 - No account, permanent file library, or Shortule upload endpoint is used.
 
 **Important:** this is an early development build. Browser and network conditions vary. A direct peer-to-peer connection is not guaranteed; TURN support must be configured for restrictive networks. Do not use an unreviewed development build for sensitive documents.
@@ -62,7 +62,7 @@ The public signalling URL is not a secret. The room token inside each QR code is
 - STUN is configured; TURN relay is not yet configured
 - Keep both browser tabs open during transfer
 
-## Security notes
+## App icon\n\n`public/icon.svg` is a temporary SVG placeholder so the PWA manifest has an icon reference. Replace it with the final Shortule brand artwork when ready.\n\n## Security notes
 
 The signalling server relays WebRTC negotiation messages; it does not receive file chunks. WebRTC encrypts DataChannel traffic in transit. This does not replace a security review. Before production use, add TURN configuration, stronger operational rate limits, deployment monitoring, and cross-browser testing.
 
