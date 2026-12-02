@@ -60,7 +60,6 @@ export default function Home() {
       if (data.type === "created") {
         const id = String(data.roomId);
         const secret = String(data.token);
-        setupPeer("receiver");
         setRoomCode(id);
         setToken(secret);
         const url = new URL(window.location.href);
@@ -203,6 +202,7 @@ export default function Home() {
       if (data.type === "created") {
         const id = String(data.roomId);
         const secret = String(data.token);
+        setupPeer("receiver");
         setRoomCode(id); setToken(secret);
         const url = new URL(window.location.href);
         url.search = new URLSearchParams({ join: id, token: secret }).toString();
