@@ -2,96 +2,79 @@
 
 **Scan. Connect. Send.**
 
-Shortule is an open-source, browser-based file transfer project designed to make sending files from an Android phone to a Windows computer feel simple.
+Shortule is an open-source, browser-based file transfer project. The first release is focused on sending PDF documents from an Android phone to a Windows computer without accounts or cloud file storage.
 
-The goal is straightforward: open Shortule on your computer, scan a QR code with your phone, choose a file, and send it — without creating an account.
+## Current implementation
 
-> **Project status:** Early development. The repository is being set up, and the transfer experience is still being built. Features described below are the intended direction, not a claim that they are already available.
+- Windows browser creates a short-lived pairing room and displays a QR code.
+- Android scans the QR code with its camera and opens the sender page.
+- A small WebSocket service exchanges WebRTC connection details only.
+- WebRTC DataChannel sends PDF chunks directly between the two browsers where the network permits it.
+- The receiver assembles the PDF and provides a download link.
+- No account, permanent file library, or Shortule upload endpoint is used.
 
-## The idea
+**Important:** this is an early development build. Browser and network conditions vary. A direct peer-to-peer connection is not guaranteed; TURN support is not configured yet. Do not use an unreviewed development build for sensitive documents.
 
-Moving a document from a phone to a computer should not require cables, account creation, or a complicated setup.
+## Requirements
 
-Shortule is being designed around a focused first experience:
+- Node.js 20.9 or later
+- npm
+- A modern Android browser and a modern Windows browser
+- HTTPS in production (required for installability and secure browser capabilities)
 
-1. Open Shortule in a browser on your Windows computer.
-2. A temporary connection QR code is displayed.
-3. Scan the QR code with your Android phone.
-4. Select a document on your phone.
-5. Send it to your computer.
+## Run locally
 
-The initial focus is **Android-to-Windows PDF transfer**. The underlying transfer design should be flexible enough to support more file types and platforms over time.
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-## Product principles
+Open the web app at [http://localhost:3000](http://localhost:3000). The signalling server listens on port 4001.
 
-- **No accounts:** connecting and transferring should not require registration.
-- **No unnecessary complexity:** the core experience should stay quick and easy to understand.
-- **Privacy-minded by design:** prefer direct device-to-device transfer where browser and network conditions allow it.
-- **Temporary connections:** pairing sessions should use short-lived credentials and expire.
-- **Honest progress:** show clear connection, transfer, completion, and error states.
-- **Open development:** build in public and welcome useful contributions.
+### Test with a real Android phone
 
-## How it is intended to work
+1. Put the Windows computer and Android phone on the same Wi-Fi network.
+2. Find the computer's LAN IP address.
+3. On the Windows computer, open the app using its LAN address, for example `http://192.168.1.20:3000`.
+4. Set `NEXT_PUBLIC_SIGNALING_URL=ws://192.168.1.20:4001` in `.env.local`, then restart the app.
+5. Allow inbound TCP connections to ports 3000 and 4001 in the Windows firewall.
+6. Scan the QR code with the Android camera.
 
-Shortule is planned around WebRTC:
+For production, deploy the web app and signalling service behind HTTPS/WSS. Do not expose the development server directly to the public internet.
 
-- A small signalling service helps the two browsers discover each other and exchange connection details.
-- A WebRTC DataChannel carries file data directly between devices when a direct connection is possible.
-- A TURN relay may be needed when a network prevents a direct peer-to-peer connection.
+## Configuration
 
-The signalling service is not intended to act as permanent file storage. Actual connection paths depend on browser support, network configuration, and relay availability; direct transfer cannot be guaranteed on every network.
+| Variable | Purpose | Default |
+|---|---|---|
+| `NEXT_PUBLIC_SIGNALING_URL` | Browser WebSocket endpoint | `ws://localhost:4001` |
+| `SIGNALING_PORT` | Signalling server port | `4001` |
 
-## Planned technology
+The public signalling URL is not a secret. The room token inside each QR code is temporary and should be treated as a session credential.
 
-The current implementation direction is:
+## Current limits
 
-- **Frontend:** Next.js, React, TypeScript, and Tailwind CSS
-- **Connectivity:** WebRTC DataChannels
-- **Pairing and signalling:** WebSocket-based signalling service
-- **Installability:** Progressive Web App (PWA) support
+- PDF files only
+- 500 MB client-side size limit
+- One sender per receiver session
+- Pairing rooms expire after five minutes
+- The receiver currently assembles the received file in browser memory before download
+- STUN is configured; TURN relay is not yet configured
+- Keep both browser tabs open during transfer
 
-These choices may evolve as development and testing reveal better options.
+## Security notes
 
-## Development priorities
+The signalling server relays WebRTC negotiation messages; it does not receive file chunks. WebRTC encrypts DataChannel traffic in transit. This does not replace a security review. Before production use, add TURN configuration, stronger operational rate limits, deployment monitoring, and cross-browser testing.
 
-- [ ] Build the Windows receiver experience
-- [ ] Generate a temporary QR pairing session
-- [ ] Build the Android sender experience
-- [ ] Establish a secure peer connection
-- [ ] Transfer PDF files with progress feedback
-- [ ] Handle disconnects, expired sessions, and failed transfers
-- [ ] Test across supported Android and Windows browsers
-- [ ] Improve large-file handling and browser compatibility
-- [ ] Evaluate TURN relay support for restrictive networks
-- [ ] Expand file-type support
+## Development
 
-## Security and privacy
+```bash
+npm run dev
+npm run build
+npm start
+```
 
-Shortule is intended to transfer files between devices without requiring users to upload them to a permanent Shortule cloud library.
-
-Before real-world use, the implementation must be reviewed and tested for secure pairing, unpredictable session credentials, session expiry, transport security, input validation, and safe handling of received files.
-
-Do not use an unfinished development build to transfer sensitive documents.
-
-## Contributing
-
-Shortule is being developed in the open. Contributions, bug reports, testing feedback, and thoughtful feature suggestions are welcome.
-
-When opening an issue, include:
-
-- What you expected to happen
-- What actually happened
-- Your browser and operating system
-- Steps to reproduce the issue
-- Relevant error messages, with private information removed
-
-For code contributions, keep changes focused and explain the problem they solve.
-
-## Project direction
-
-Shortule is intentionally starting with one clear job: **make sending a document from Android to Windows easy.**
-
-The priority is to make that experience dependable before expanding the product.
+Contributions and reproducible bug reports are welcome.
 
 ---
 
