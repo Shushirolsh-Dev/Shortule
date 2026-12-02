@@ -11,7 +11,8 @@
     "start": "concurrently -k \"npm:start:web\" \"npm:start:signal\"",
     "start:web": "next start",
     "start:signal": "node server/signaling.mjs",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "15.5.6",
