@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "Send a PDF from your Android phone to your Windows computer. No account. No cloud drive.",
   applicationName: "Shortule",
   manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Shortule" }
 };
 
