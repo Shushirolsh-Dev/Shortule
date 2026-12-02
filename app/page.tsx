@@ -160,10 +160,18 @@ export default function Home() {
         let packet: { type?: string; name?: string; size?: number; mime?: string };
         try { packet = JSON.parse(event.data); } catch { return; }
         if (packet.type === "file-meta") {
+          const incomingSize = Number(packet.size);
+          const incomingName = typeof packet.name === "string" ? packet.name.slice(0, 180) : "document.pdf";
+          if (!Number.isSafeInteger(incomingSize) || incomingSize <= 0 || incomingSize > MAX_FILE_SIZE || !incomingName.toLowerCase().endsWith(".pdf")) {
+            setStatus("error");
+            setMessage("The sender offered an invalid PDF or a file larger than the 500 MB limit.");
+            channel.close();
+            return;
+          }
           chunksRef.current = [];
           receivedBytesRef.current = 0;
-          expectedBytesRef.current = Number(packet.size || 0);
-          setReceivedName(String(packet.name || "document.pdf"));
+          expectedBytesRef.current = incomingSize;
+          setReceivedName(incomingName);
           setProgress(0);
           setStatus("receiving");
           setMessage("Receiving your PDF…");
@@ -182,9 +190,16 @@ export default function Home() {
           setMessage("Transfer complete.");
         }
       } else if (event.data instanceof ArrayBuffer) {
+        if (!expectedBytesRef.current || receivedBytesRef.current + event.data.byteLength > expectedBytesRef.current) {
+          setStatus("error");
+          setMessage("Unexpected or excessive file data received. The transfer was stopped.");
+          chunksRef.current = [];
+          channel.close();
+          return;
+        }
         chunksRef.current.push(event.data);
         receivedBytesRef.current += event.data.byteLength;
-        setProgress(expectedBytesRef.current ? Math.min(100, Math.round(receivedBytesRef.current / expectedBytesRef.current * 100)) : 0);
+        setProgress(Math.min(100, Math.round(receivedBytesRef.current / expectedBytesRef.current * 100)));
       }
     };
     channel.onerror = () => { setStatus("error"); setMessage("The transfer channel encountered an error."); };
