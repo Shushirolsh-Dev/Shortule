@@ -24,6 +24,7 @@ export default function Home() {
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const channelRef = useRef<RTCDataChannel | null>(null);
   const chunksRef = useRef<ArrayBuffer[]>([]);
+  const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const expectedBytesRef = useRef(0);
   const receivedBytesRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -35,6 +36,7 @@ export default function Home() {
     channelRef.current = null;
     pcRef.current = null;
     chunksRef.current = [];
+    pendingCandidatesRef.current = [];
     expectedBytesRef.current = 0;
     receivedBytesRef.current = 0;
   }, []);
@@ -97,13 +99,16 @@ export default function Home() {
     try {
       if ("type" in signal && (signal.type === "offer" || signal.type === "answer")) {
         await pc.setRemoteDescription(signal as RTCSessionDescriptionInit);
+        for (const candidate of pendingCandidatesRef.current) await pc.addIceCandidate(candidate);
+        pendingCandidatesRef.current = [];
         if (signal.type === "offer") {
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           sendSignal(answer);
         }
       } else if ("candidate" in signal && signal.candidate) {
-        await pc.addIceCandidate(signal as RTCIceCandidateInit);
+        if (pc.remoteDescription) await pc.addIceCandidate(signal as RTCIceCandidateInit);
+        else pendingCandidatesRef.current.push(signal as RTCIceCandidateInit);
       }
     } catch {
       setStatus("error");
