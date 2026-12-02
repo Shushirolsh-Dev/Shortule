@@ -60,6 +60,7 @@ export default function Home() {
       if (data.type === "created") {
         const id = String(data.roomId);
         const secret = String(data.token);
+        setupPeer("receiver");
         setRoomCode(id);
         setToken(secret);
         const url = new URL(window.location.href);
@@ -168,6 +169,12 @@ export default function Home() {
           setStatus("receiving");
           setMessage("Receiving your PDF…");
         } else if (packet.type === "file-end") {
+          if (receivedBytesRef.current !== expectedBytesRef.current) {
+            setStatus("error");
+            setMessage("The received file is incomplete. Please send it again.");
+            chunksRef.current = [];
+            return;
+          }
           const blob = new Blob(chunksRef.current, { type: "application/pdf" });
           const url = URL.createObjectURL(blob);
           setReceivedUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
@@ -203,7 +210,6 @@ export default function Home() {
         setStatus("waiting"); setMessage("Scan this code with your Android phone.");
       } else if (data.type === "peer-joined") {
         setStatus("connecting"); setMessage("Phone found. Setting up a secure link…");
-        setupPeer("receiver");
       } else if (data.type === "signal") await handleSignal(data.data as RTCSessionDescriptionInit | RTCIceCandidateInit);
       else if (data.type === "error") { setStatus("error"); setMessage(String(data.message)); }
       else if (data.type === "peer-left" || data.type === "room-closed") { resetPeer(); setStatus("error"); setMessage("The phone disconnected. Start a fresh session."); }
@@ -259,8 +265,12 @@ export default function Home() {
     const params = new URLSearchParams(window.location.search);
     const join = params.get("join");
     const secret = params.get("token");
-    if (join && secret) startSender(join, secret);
-    else startReceiver();
+    if (join && secret) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.search = "";
+      window.history.replaceState({}, "", cleanUrl);
+      startSender(join, secret);
+    } else startReceiver();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     return () => {
       aliveRef.current = false;
